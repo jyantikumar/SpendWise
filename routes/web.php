@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\SplitEventController;
+use App\Http\Controllers\SplitReportExportController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountTypeController;
@@ -82,22 +83,27 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Split Events, Expenses & Settlements
-    Route::prefix('splits')->name('splits.')->group(function () {
-        Route::get('/', [SplitEventController::class, 'index'])->name('index');
-        Route::post('/', [SplitEventController::class, 'store'])->name('store');
-        Route::get('/{splitEvent}', [SplitEventController::class, 'show'])->name('show');
-        Route::put('/{splitEvent}', [SplitEventController::class, 'update'])->name('update');
-        Route::delete('/{splitEvent}', [SplitEventController::class, 'destroy'])->name('destroy');
-        Route::patch('/{splitEvent}/status', [SplitEventController::class, 'updateStatus'])->name('status.update');
+Route::prefix('splits')->name('splits.')->group(function () {
+    Route::get('/', [SplitEventController::class, 'index'])->name('index');
+    Route::post('/', [SplitEventController::class, 'store'])->name('store');
+    Route::get('/{splitEvent}', [SplitEventController::class, 'show'])->name('show');
+    Route::put('/{splitEvent}', [SplitEventController::class, 'update'])->name('update');
+    Route::delete('/{splitEvent}', [SplitEventController::class, 'destroy'])->name('destroy');
+    Route::patch('/{splitEvent}/status', [SplitEventController::class, 'updateStatus'])->name('status.update');
 
-        Route::post('/{splitEvent}/expenses', [SplitEventController::class, 'storeExpense'])->name('expenses.store');
-        Route::put('/{splitEvent}/expenses/{expense}', [SplitEventController::class, 'updateExpense'])->name('expenses.update');
-        Route::delete('/{splitEvent}/expenses/{expense}', [SplitEventController::class, 'destroyExpense'])->name('expenses.destroy');
-
-        Route::post('/{splitEvent}/settlements', [SplitEventController::class, 'storeSettlement'])->name('settlements.store');
-        Route::put('/{splitEvent}/settlements/{settlement}', [SplitEventController::class, 'updateSettlement'])->name('settlements.update');
-        Route::delete('/{splitEvent}/settlements/{settlement}', [SplitEventController::class, 'destroySettlement'])->name('settlements.destroy');
+    // Dedicated Export Routes — names: splits.export.pdf / splits.export.csv
+    Route::prefix('/{splitEvent}/export')->name('export.')->group(function () {
+        Route::get('/pdf', [SplitReportExportController::class, 'exportPdf'])->name('pdf');
     });
+
+    Route::post('/{splitEvent}/expenses', [SplitEventController::class, 'storeExpense'])->name('expenses.store');
+    Route::put('/{splitEvent}/expenses/{expense}', [SplitEventController::class, 'updateExpense'])->name('expenses.update');
+    Route::delete('/{splitEvent}/expenses/{expense}', [SplitEventController::class, 'destroyExpense'])->name('expenses.destroy');
+
+    Route::post('/{splitEvent}/settlements', [SplitEventController::class, 'storeSettlement'])->name('settlements.store');
+    Route::put('/{splitEvent}/settlements/{settlement}', [SplitEventController::class, 'updateSettlement'])->name('settlements.update');
+    Route::delete('/{splitEvent}/settlements/{settlement}', [SplitEventController::class, 'destroySettlement'])->name('settlements.destroy');
+});
 
     // Wishlist Items & Prices
     Route::prefix('wishlist')->name('wishlist.')->group(function () {

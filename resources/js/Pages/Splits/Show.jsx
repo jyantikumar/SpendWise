@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, Plus, CheckCircle2, ArrowRight, Pencil, Trash2, ChevronLeft, ChevronRight, MoreHorizontal, Filter } from 'lucide-react';
+import { ArrowLeft, Plus, CheckCircle2, ArrowRight, Pencil, Trash2, ChevronLeft, ChevronRight, MoreHorizontal, Filter, Download } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 
 export default function SplitShow({ auth, splitEvent, totalSpent, balances, debtBreakdown = [], itemizedShares = {} }) {
@@ -59,6 +59,10 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
         amount: '',
         paid_at: new Date().toISOString().split('T')[0],
     });
+
+    const handleExportPdf = () => {
+        window.location.href = route('splits.export.pdf', splitEvent.id);
+    };
 
     const openCreateExpenseModal = () => {
         setEditingExpense(null);
@@ -183,22 +187,22 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
                 {/* Top Header Actions */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
                     <div className="flex items-center gap-3">
-                       <a 
-  href={route('splits.index')} 
-  className="inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 h-9 px-3 text-xs"
->
-  <ArrowLeft className="mr-2 h-4 w-4" />
-  Back to Splits
-</a>
+                        <a
+                            href={route('splits.index')}
+                            className="inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 h-9 px-3 text-xs"
+                        >
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Back to Splits
+                        </a>
 
                         <Badge variant="outline" className={`text-[10px] tracking-wider py-1 px-2.5 flex items-center gap-1.5 ${
-                            isSettled 
-                                ?'bg-green-900 text-zinc-200 border-emerald-900/60' 
+                            isSettled
+                                ? 'bg-green-900 text-zinc-200 border-emerald-900/60'
                                 : 'bg-zinc-900/60 text-zinc-400 border-zinc-800'
                         }`}>
                             {isSettled ? (
                                 <>
-                                    <CheckCircle2 className="h-3.5 w-3.5 " />
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
                                     <span>PAID & SETTLED</span>
                                 </>
                             ) : (
@@ -208,6 +212,14 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
                     </div>
 
                     <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <Button
+                            variant="outline"
+                            onClick={handleExportPdf}
+                            className="flex-1 sm:flex-initial border-zinc-800 text-zinc-200 hover:bg-zinc-900 hover:text-zinc-100 h-9 text-xs"
+                        >
+                            <Download className="mr-2 h-4 w-4 text-zinc-400" /> Export PDF
+                        </Button>
+
                         {!isSettled && (
                             <Button variant="outline" onClick={openCreateSettlementModal} className="flex-1 sm:flex-initial border-zinc-800 text-zinc-200 hover:bg-zinc-900 hover:text-zinc-100 h-9 text-xs">
                                 <CheckCircle2 className="mr-2 h-4 w-4 text-zinc-400" /> Settle Up
@@ -367,7 +379,7 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
                         <Card className="border-zinc-800 w-full">
                             <CardHeader className="p-4 sm:p-6 pb-3 flex flex-row items-center justify-between">
                                 <CardTitle className="text-sm font-semibold text-zinc-200">Logged Expenses & History</CardTitle>
-                                
+
                                 {/* Dropdown Filter for Expenses vs Settlements */}
                                 <Select value={historyFilter} onValueChange={setHistoryFilter}>
                                     <SelectTrigger className="h-8 w-[140px] border-zinc-800 bg-zinc-900 text-xs text-zinc-300">
@@ -386,7 +398,7 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
                                 {(historyFilter === 'all' || historyFilter === 'expenses') && (
                                     <div>
                                         {historyFilter === 'all' && (
-                                            <h4 className="text-[11px]     uppercase tracking-wider text-zinc-500 mb-2.5">Shared Expenses</h4>
+                                            <h4 className="text-[11px] uppercase tracking-wider text-zinc-500 mb-2.5">Shared Expenses</h4>
                                         )}
                                         <div className="hidden md:block overflow-x-auto">
                                             <Table>
@@ -498,7 +510,7 @@ export default function SplitShow({ auth, splitEvent, totalSpent, balances, debt
                                                         </p>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="font-semibold text-zinc-200    ">{formatCurrency(settlement.amount, userCurrency)}</span>
+                                                        <span className="font-semibold text-zinc-200">{formatCurrency(settlement.amount, userCurrency)}</span>
                                                         <DropdownMenu>
                                                             <DropdownMenuTrigger asChild>
                                                                 <Button size="icon" variant="ghost" className="h-6 w-6 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800">
