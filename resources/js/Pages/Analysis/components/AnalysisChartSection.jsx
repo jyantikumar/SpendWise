@@ -1,4 +1,5 @@
 // resources/js/Pages/Analysis/components/AnalysisChartSection.jsx
+import { useState } from 'react';
 import { 
     ResponsiveContainer, 
     AreaChart, 
@@ -12,10 +13,17 @@ import {
     Legend,
     Cell 
 } from 'recharts';
-import { TrendingUp, ChevronLeft, ChevronRight, Columns3, CalendarDays, ArrowLeft } from 'lucide-react';
+import { TrendingUp, ChevronLeft, ChevronRight, Columns3, CalendarDays, ArrowLeft, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetDescription,
+} from '@/components/ui/sheet';
 
 // Tooltips
 const AreaFlowTooltip = ({ active, payload, label, formatCurrency, type }) => {
@@ -81,8 +89,10 @@ export function AnalysisChartSection({
     handleMonthSelect,
     setSelectedDayObj,
     type,
-    heatmapSlot = null, // <-- new prop: heatmap injected here
+    heatmapSlot = null,
 }) {
+    const [isHeatmapSheetOpen, setIsHeatmapSheetOpen] = useState(false);
+
     return (
         <div className="relative">
             {isChartLoading && (
@@ -218,7 +228,7 @@ export function AnalysisChartSection({
                 </Card>
             ) : (
                 <div className="space-y-4 sm:space-y-6">
-                    {/* 1) FULL-WIDTH LINE GRAPH (moved above calendar) */}
+                    {/* 1) FULL-WIDTH LINE GRAPH */}
                     <Card className="border-zinc-800">
                         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 gap-2">
                             <div>
@@ -237,7 +247,7 @@ export function AnalysisChartSection({
                                 }}
                                 className="h-8 border-zinc-800 text-xs text-zinc-300 gap-1.5 self-start sm:self-auto"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" /> Back to Monthly Overview
+                                <ArrowLeft className="h-3.5 w-3.5" /> Back
                             </Button>
                         </CardHeader>
                         <CardContent className="px-2 sm:px-6 pt-2">
@@ -280,19 +290,17 @@ export function AnalysisChartSection({
                         </CardContent>
                     </Card>
 
-                    {/* 2) 3-COL GRID: [Heatmap (2 cols)] [Calendar (1 col)] */}
+                    {/* 2) GRID: heatmap (desktop inline / mobile hidden) + calendar */}
                     <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
-                        {/* Heatmap slot — 2 columns */}
-                        <div className="lg:col-span-2">
-                            {heatmapSlot || (
-                                <Card className="border-zinc-800 flex flex-col items-center justify-center min-h-[280px] text-zinc-500 text-xs">
-                                    Heatmap not available.
-                                </Card>
-                            )}
-                        </div>
+                        {/* Desktop-only inline heatmap */}
+                        {heatmapSlot && !isMobile && (
+                            <div className="lg:col-span-2 w-full flex">
+                                {heatmapSlot}
+                            </div>
+                        )}
 
-                        {/* Calendar — 1 column */}
-                        <Card className="border-zinc-800 flex flex-col justify-between">
+                        {/* Calendar */}
+                        <Card className="border-zinc-800 flex flex-col justify-between lg:col-span-1">
                             <CardHeader className="pb-3 px-3 sm:px-6">
                                 <div className="flex flex-row items-center justify-between gap-2">
                                     <CardTitle className="text-sm sm:text-base font-semibold text-zinc-200">
@@ -300,6 +308,20 @@ export function AnalysisChartSection({
                                     </CardTitle>
 
                                     <div className="flex items-center gap-1 shrink-0">
+                                        {/* Mobile-only heatmap trigger */}
+                                        {heatmapSlot && isMobile && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                onClick={() => setIsHeatmapSheetOpen(true)}
+                                                className="h-7 w-7 text-zinc-400 hover:text-primary hover:bg-zinc-800/60"
+                                                title="View heatmap"
+                                                aria-label="View activity heatmap"
+                                            >
+                                                <Flame className="h-3.5 w-3.5" />
+                                            </Button>
+                                        )}
+
                                         <Button 
                                             variant="outline" 
                                             size="icon-sm" 
@@ -379,6 +401,29 @@ export function AnalysisChartSection({
                         </Card>
                     </div>
                 </div>
+            )}
+
+            {/* Mobile-only bottom sheet with heatmap */}
+            {heatmapSlot && isMobile && (
+                <Sheet open={isHeatmapSheetOpen} onOpenChange={setIsHeatmapSheetOpen}>
+                    <SheetContent
+                        side="bottom"
+                        className="h-[85vh] rounded-t-2xl border-zinc-800 bg-background p-3 sm:p-4 overflow-y-auto"
+                    >
+                        <SheetHeader className="mb-2 text-left">
+                            <SheetTitle className="text-zinc-200 text-sm flex items-center gap-2">
+                                <Flame className="h-4 w-4 text-primary" /> Activity Heatmap
+                            </SheetTitle>
+                            <SheetDescription className="text-zinc-400 text-xs">
+                                Daily intensity for the selected month. Tap a day to view its transactions.
+                            </SheetDescription>
+                        </SheetHeader>
+
+                        <div className="mt-1">
+                            {heatmapSlot}
+                        </div>
+                    </SheetContent>
+                </Sheet>
             )}
         </div>
     );

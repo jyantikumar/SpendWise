@@ -70,7 +70,7 @@ export default function AnalysisHeatmap({
     const peakLabel = mode === 'net' ? 'Peak net' : mode === 'income' ? 'Peak income' : 'Peak spend';
 
     return (
-        <Card className="border-zinc-800 h-full flex flex-col">
+        <Card className="border-zinc-800 h-full w-full flex flex-col">
             {/* Header — no tabs now; mode is driven by the global filter sheet */}
             <CardHeader className="pb-3 px-3 sm:px-6">
                 <div className="flex flex-row items-center justify-between gap-2">
@@ -92,7 +92,7 @@ export default function AnalysisHeatmap({
                 </div>
             </CardHeader>
 
-            <CardContent className="px-2 sm:px-6 pt-0 relative flex-1 flex flex-col">
+            <CardContent className="px-2 sm:px-6 pt-0 relative flex-1 flex flex-col h-full">
                 {isLoading && (
                     <div className="absolute inset-0 bg-background/60 backdrop-blur-xs z-10 flex items-center justify-center rounded-b-xl">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -108,23 +108,23 @@ export default function AnalysisHeatmap({
                     ))}
                 </div>
 
-                {/* Day grid — same compact cell size as original calendar widget */}
-                <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
+                {/* Day grid — stretched to fill available height */}
+                <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center flex-1">
                     {days.map((dayObj, idx) => {
                         if (!dayObj) {
-                            return <div key={`pad-${idx}`} className="h-8" />;
+                            return <div key={`pad-${idx}`} className="min-h-[32px]" />;
                         }
 
                         const value = getValue(dayObj, mode);
                         const bg = getColor(value, max, mode);
 
                         return (
-                            <div key={dayObj.date} className="flex items-center justify-center">
+                            <div key={dayObj.date} className="flex items-center justify-center w-full">
                                 <button
                                     type="button"
                                     onClick={() => handleCellClick(dayObj)}
                                     title={`${dayObj.date} | Income: ${formatCurrency(dayObj.income)} | Expense: ${formatCurrency(dayObj.expense)} | Net: ${formatCurrency((dayObj.income || 0) - (dayObj.expense || 0))}`}
-                                    className={`w-full h-8 rounded-md flex flex-col items-center justify-between px-0.5 py-0.5 transition-all border cursor-pointer hover:ring-1 hover:ring-zinc-500 ${
+                                    className={`w-full h-full min-h-[32px] rounded-md flex flex-col items-center justify-between px-0.5 py-0.5 transition-all border cursor-pointer hover:ring-1 hover:ring-zinc-500 ${
                                         dayObj.isToday
                                             ? 'border-primary ring-1 ring-primary/40'
                                             : 'border-zinc-800/60'
