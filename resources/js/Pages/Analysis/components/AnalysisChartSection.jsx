@@ -230,25 +230,29 @@ export function AnalysisChartSection({
                 <div className="space-y-4 sm:space-y-6">
                     {/* 1) FULL-WIDTH LINE GRAPH */}
                     <Card className="border-zinc-800">
-                        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 gap-2">
-                            <div>
-                                <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2 text-zinc-200">
-                                    <TrendingUp className="h-4 w-4 text-primary" /> Cash Flow Trajectory
-                                </CardTitle>
-                                <CardDescription className="text-xs text-zinc-400">Daily movement for selected horizon.</CardDescription>
-                            </div>
+                        <CardHeader className="pb-2">
+                            <div className="flex flex-row items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                    <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2 text-zinc-200 truncate">
+                                        <TrendingUp className="h-4 w-4 text-primary shrink-0" /> Cash Flow Trajectory
+                                    </CardTitle>
+                                    <CardDescription className="text-xs text-zinc-400 mt-1 truncate">
+                                        Daily movement for selected horizon.
+                                    </CardDescription>
+                                </div>
 
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                    setRange('monthly');
-                                    applyFilters({ range: 'monthly' });
-                                }}
-                                className="h-8 border-zinc-800 text-xs text-zinc-300 gap-1.5 self-start sm:self-auto"
-                            >
-                                <ArrowLeft className="h-3.5 w-3.5" /> Back
-                            </Button>
+                                {/* Borderless back link - top right for both mobile and desktop */}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setRange('monthly');
+                                        applyFilters({ range: 'monthly' });
+                                    }}
+                                    className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200 transition-colors shrink-0"
+                                >
+                                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                                </button>
+                            </div>
                         </CardHeader>
                         <CardContent className="px-2 sm:px-6 pt-2">
                             <div className="h-[220px] sm:h-[280px] w-full">
