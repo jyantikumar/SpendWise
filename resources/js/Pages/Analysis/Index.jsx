@@ -18,6 +18,7 @@ import { AnalysisFilterSheet } from '@/Pages/Analysis/components/AnalysisFilterS
 import { AnalysisActiveFiltersBar } from '@/Pages/Analysis/components/AnalysisActiveFiltersBar';
 import { AnalysisKpiGrid } from '@/Pages/Analysis/components/AnalysisKpiGrid';
 import { AnalysisChartSection } from '@/Pages/Analysis/components/AnalysisChartSection';
+import AnalysisHeatmap from '@/Pages/Analysis/components/AnalysisHeatmap';
 
 export default function AnalysisIndex({ 
     auth, 
@@ -51,7 +52,6 @@ export default function AnalysisIndex({
     const [selectedDayObj, setSelectedDayObj] = useState(null);
     const [isChartLoading, setIsChartLoading] = useState(false);
 
-    // Dedicated Quick Add Modal States
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
     const [quickAddDate, setQuickAddDate] = useState('');
 
@@ -418,6 +418,17 @@ export default function AnalysisIndex({
                     handleMonthSelect={handleMonthSelect}
                     setSelectedDayObj={setSelectedDayObj}
                     type={type}
+                    heatmapSlot={
+                        range === 'this_month' ? (
+                            <AnalysisHeatmap
+                                calendar={calendar}
+                                formatCurrency={formatCurrency}
+                                onDayClick={setSelectedDayObj}
+                                isLoading={isChartLoading}
+                                type={type}    
+                            />
+                        ) : null
+                    }
                 />
 
                 <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
@@ -489,7 +500,6 @@ export default function AnalysisIndex({
                     userCurrency={userCurrency}
                 />
 
-                {/* Standalone Quick Add Modal */}
                 <QuickAddTransactionModal
                     isOpen={isQuickAddOpen}
                     onClose={() => {

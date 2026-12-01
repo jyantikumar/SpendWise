@@ -81,6 +81,7 @@ export function AnalysisChartSection({
     handleMonthSelect,
     setSelectedDayObj,
     type,
+    heatmapSlot = null, // <-- new prop: heatmap injected here
 }) {
     return (
         <div className="relative">
@@ -216,8 +217,9 @@ export function AnalysisChartSection({
                     </CardContent>
                 </Card>
             ) : (
-                <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
-                    <Card className="border-zinc-800 lg:col-span-2 flex flex-col justify-between">
+                <div className="space-y-4 sm:space-y-6">
+                    {/* 1) FULL-WIDTH LINE GRAPH (moved above calendar) */}
+                    <Card className="border-zinc-800">
                         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 gap-2">
                             <div>
                                 <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2 text-zinc-200">
@@ -278,91 +280,104 @@ export function AnalysisChartSection({
                         </CardContent>
                     </Card>
 
-                    <Card className="border-zinc-800 flex flex-col justify-between">
-                        <CardHeader className="pb-3 px-3 sm:px-6">
-                            <div className="flex flex-row items-center justify-between gap-2">
-                                <CardTitle className="text-sm sm:text-base font-semibold text-zinc-200">
-                                    Daily Activity
-                                </CardTitle>
+                    {/* 2) 3-COL GRID: [Heatmap (2 cols)] [Calendar (1 col)] */}
+                    <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+                        {/* Heatmap slot — 2 columns */}
+                        <div className="lg:col-span-2">
+                            {heatmapSlot || (
+                                <Card className="border-zinc-800 flex flex-col items-center justify-center min-h-[280px] text-zinc-500 text-xs">
+                                    Heatmap not available.
+                                </Card>
+                            )}
+                        </div>
 
-                                <div className="flex items-center gap-1 shrink-0">
-                                    <Button 
-                                        variant="outline" 
-                                        size="icon-sm" 
-                                        className="h-7 w-7 border-zinc-800 text-zinc-300" 
-                                        onClick={handlePrevMonth}
-                                        title="Previous Month"
-                                    >
-                                        <ChevronLeft className="h-3.5 w-3.5" />
-                                    </Button>
+                        {/* Calendar — 1 column */}
+                        <Card className="border-zinc-800 flex flex-col justify-between">
+                            <CardHeader className="pb-3 px-3 sm:px-6">
+                                <div className="flex flex-row items-center justify-between gap-2">
+                                    <CardTitle className="text-sm sm:text-base font-semibold text-zinc-200">
+                                        Daily Activity
+                                    </CardTitle>
 
-                                    <Input 
-                                        type="month"
-                                        value={calendar.month || calendarMonth}
-                                        onChange={handleMonthSelect}
-                                        className="h-7 text-xs w-[110px] sm:w-[120px] px-1.5 border-zinc-800 text-zinc-300 [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:brightness-200 cursor-pointer"
-                                    />
+                                    <div className="flex items-center gap-1 shrink-0">
+                                        <Button 
+                                            variant="outline" 
+                                            size="icon-sm" 
+                                            className="h-7 w-7 border-zinc-800 text-zinc-300" 
+                                            onClick={handlePrevMonth}
+                                            title="Previous Month"
+                                        >
+                                            <ChevronLeft className="h-3.5 w-3.5" />
+                                        </Button>
 
-                                    <Button 
-                                        variant="outline" 
-                                        size="icon-sm" 
-                                        className="h-7 w-7 border-zinc-800 text-zinc-300" 
-                                        onClick={handleNextMonth}
-                                        title="Next Month"
-                                    >
-                                        <ChevronRight className="h-3.5 w-3.5" />
-                                    </Button>
+                                        <Input 
+                                            type="month"
+                                            value={calendar.month || calendarMonth}
+                                            onChange={handleMonthSelect}
+                                            className="h-7 text-xs w-[110px] sm:w-[120px] px-1.5 border-zinc-800 text-zinc-300 [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:brightness-200 cursor-pointer"
+                                        />
+
+                                        <Button 
+                                            variant="outline" 
+                                            size="icon-sm" 
+                                            className="h-7 w-7 border-zinc-800 text-zinc-300" 
+                                            onClick={handleNextMonth}
+                                            title="Next Month"
+                                        >
+                                            <ChevronRight className="h-3.5 w-3.5" />
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                            <CardDescription className="text-xs text-zinc-400">
-                                Tap any day to view transactions.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="px-2 sm:px-6">
-                            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
-                                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-                                    <div key={day} className="text-[10px] sm:text-[11px] font-medium text-zinc-400 py-1">
-                                        {day}
-                                    </div>
-                                ))}
-                                {calendar.days?.map((dayObj, idx) => (
-                                    <div key={idx} className="aspect-square flex items-center justify-center p-0.5">
-                                        {dayObj ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedDayObj(dayObj)}
-                                                title={`${dayObj.date} | Income: ${formatCurrency(dayObj.income)} | Expense: ${formatCurrency(dayObj.expense)}`}
-                                                className={`w-full h-full rounded-md flex flex-col items-center justify-between p-0.5 sm:p-1 transition-all border border-zinc-800/60 cursor-pointer ${
-                                                    dayObj.isToday 
-                                                        ? 'ring-1 sm:ring-2 ring-primary ring-offset-1 border-primary bg-primary/5' 
-                                                        : 'bg-card hover:bg-muted/80'
-                                                }`}
-                                            >
-                                                <span className="text-[9px] sm:text-[10px] font-semibold text-zinc-400 self-start leading-none">
-                                                    {dayObj.dayNumber}
-                                                </span>
+                                <CardDescription className="text-xs text-zinc-400">
+                                    Tap any day to view transactions.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="px-2 sm:px-6">
+                                <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
+                                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+                                        <div key={day} className="text-[10px] sm:text-[11px] font-medium text-zinc-400 py-1">
+                                            {day}
+                                        </div>
+                                    ))}
+                                    {calendar.days?.map((dayObj, idx) => (
+                                        <div key={idx} className="aspect-square flex items-center justify-center p-0.5">
+                                            {dayObj ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedDayObj(dayObj)}
+                                                    title={`${dayObj.date} | Income: ${formatCurrency(dayObj.income)} | Expense: ${formatCurrency(dayObj.expense)}`}
+                                                    className={`w-full h-full rounded-md flex flex-col items-center justify-between p-0.5 sm:p-1 transition-all border border-zinc-800/60 cursor-pointer ${
+                                                        dayObj.isToday 
+                                                            ? 'ring-1 sm:ring-2 ring-primary ring-offset-1 border-primary bg-primary/5' 
+                                                            : 'bg-card hover:bg-muted/80'
+                                                    }`}
+                                                >
+                                                    <span className="text-[9px] sm:text-[10px] font-semibold text-zinc-400 self-start leading-none">
+                                                        {dayObj.dayNumber}
+                                                    </span>
 
-                                                <div className="flex flex-col w-full text-[8px] sm:text-[9px] leading-tight font-medium overflow-hidden">
-                                                    {dayObj.income > 0 && (
-                                                        <span className="text-emerald-500 truncate font-semibold">
-                                                            +{formatCompactCurrency(dayObj.income)}
-                                                        </span>
-                                                    )}
-                                                    {dayObj.expense > 0 && (
-                                                        <span className="text-rose-500 truncate font-semibold">
-                                                            -{formatCompactCurrency(dayObj.expense)}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </button>
-                                        ) : (
-                                            <div className="w-full h-full rounded-md bg-transparent" />
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                                                    <div className="flex flex-col w-full text-[8px] sm:text-[9px] leading-tight font-medium overflow-hidden">
+                                                        {dayObj.income > 0 && (
+                                                            <span className="text-emerald-500 truncate font-semibold">
+                                                                +{formatCompactCurrency(dayObj.income)}
+                                                            </span>
+                                                        )}
+                                                        {dayObj.expense > 0 && (
+                                                            <span className="text-rose-500 truncate font-semibold">
+                                                                -{formatCompactCurrency(dayObj.expense)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </button>
+                                            ) : (
+                                                <div className="w-full h-full rounded-md bg-transparent" />
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             )}
         </div>
