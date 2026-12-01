@@ -45,14 +45,13 @@ export function AnalysisFilterSheet({
         <Sheet open={isFilterSheetOpen} onOpenChange={handleSheetOpenChange}>
             <SheetTrigger asChild>
                 <Button 
-                    variant="outline" 
                     size="sm" 
-                    className="border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs h-9 relative"
+                    className="w-full sm:w-auto bg-white text-zinc-950 hover:bg-zinc-200 border-0 font-medium text-xs h-9 relative"
                 >
-                    <Filter className="h-3.5 w-3.5 mr-2 text-zinc-400" />
+                    <Filter className="h-3.5 w-3.5 mr-2 text-zinc-950" />
                     Filters
                     {activeFilterCount > 0 && (
-                        <span className="ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-bold text-zinc-950">
+                        <span className="ml-2 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-bold text-white">
                             {activeFilterCount}
                         </span>
                     )}
@@ -170,7 +169,7 @@ export function AnalysisFilterSheet({
                     <Button 
                         type="button" 
                         onClick={handleApplyAllFilters}
-                        className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200 font-semibold text-xs h-9 px-4 flex-1"
+                        className="bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs h-9 px-4 flex-1"
                     >
                         Apply Filters
                     </Button>
